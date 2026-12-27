@@ -33,7 +33,7 @@ const { ground, well, accent, t, second, round, root } = system({
   gray: "#FFFFFFCC", accent: { light: "#C2208F", dark: "#B01C82" }, muted: "#FFFFFFB3",
 });
 
-// local: the 2026-27 home channel of the Warriors, which ESPN's feed leaves out. It fills in when no national channel is listed.
+// local: the 2026-27 home channel of the Warriors, which ESPN's feed leaves out. It is added when no national channel is listed, or only NBA TV.
 const TEAMS = [
   { key: "warriors", name: "Warriors", path: "basketball/nba", id: "gs", ball: "basketball", lasts: 3, local: "NBCS Bay Area" },
   { key: "niners", name: "49ers", path: "football/nfl", id: "sf", ball: "football", lasts: 4 },
@@ -52,7 +52,7 @@ const slim = (reply, local) => {
     const other = us?.homeAway === "home" ? "Away" : "Home";
     const tv = (c.broadcasts ?? []).filter(b => !/radio/i.test(b.type?.shortName ?? "") && b.market?.type !== other)
       .map(b => b.media?.shortName).filter(n => n && !PACKAGE.test(n));
-    if (!tv.length && local) tv.push(local);
+    if (local && !tv.includes(local) && tv.every(n => n === "NBA TV")) tv.unshift(local);
     const rival = them?.team?.shortDisplayName ?? them?.team?.displayName ?? "TBD";
     return { id: String(event.id), at: Date.parse(event.date), timed: (event.timeValid ?? c.timeValid) !== false, done: c.status?.type?.state === "post",
       home: us?.homeAway === "home", rival: SHORT[rival] ?? rival, venue: c.venue?.fullName ?? "", tv: [...new Set(tv)].slice(0, 3) };
