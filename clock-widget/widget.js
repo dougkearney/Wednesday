@@ -35,9 +35,11 @@ const midnights = (now, n = 3) => Array.from({ length: n }, (_, i) => { const d 
 
 const settingsOf = ctx => ctx.settings ?? Object.fromEntries(Object.entries(widget.settings).map(([key, s]) => [key, s.default]));
 const P = (light, dark) => ({ light, dark });
+// Colors from the wallpaper: deep teal, its magenta for the band and today, its gold for the year.
+const WHITE = "#FFFFFF", GOLD = "#FFC24B";
 const { ground, well, ink, accent, t, second, root } = system({
-  ground: P("#FFC79B", "#3C1E01"), well: P("#FFB06E", "#512A01"), ink: P("#321800", "#FEEFE3"),
-  gray: P("#321800BF", "#FEEFE3B8"), accent: P("#6B3900", "#FFB578"), muted: P("#321800B8", "#FEEFE39E"),
+  ground: P("#0B4A5E", "#072F3D"), well: P("#176B82", "#0F4a5c"), ink: WHITE,
+  gray: "#FFFFFFCC", accent: P("#C2208F", "#B01C82"), muted: "#FFFFFFB3",
 });
 
 // iOS keeps this text running by itself, in the iPhone's own 12 or 24 hours.
@@ -46,7 +48,7 @@ const clock = (ctx, font, o) => Text(formatOf(ctx.locale, { hour: "numeric", min
 
 // The motif: a calendar page, a solid band over a plain sheet.
 const page = (head, body, font, bandHeight, o) => VStack({ spacing: 0, background: well, cornerRadius: "concentric", ...o },
-  t(head, 15, "semibold", { color: ground, background: accent, height: bandHeight, maxWidth: "infinity", minScale: 0.8 }),
+  t(head, 15, "semibold", { color: WHITE, background: accent, height: bandHeight, maxWidth: "infinity", minScale: 0.8 }),
   t(body, font, "bold", { ...FULL, minScale: 0.8 }));
 
 const today = (ctx, day, height) => HStack({ spacing: 16, height, maxWidth: "infinity" },
@@ -62,7 +64,7 @@ const month = (ctx, day, height) => {
   return VStack({ spacing: 0, height, maxWidth: "infinity" },
     HStack({ spacing: 0, height: 20 }, weekdayLabels(ctx.locale, first).map(s => second(s, 13, cell))),
     weeks.map(week => HStack({ spacing: 0, height: rowHeight }, week.map(c => HStack(cell,
-      c.day === day ? t(c.n, 15, "bold", { color: ground, background: accent, width: disc, height: disc, clip: "circle" })
+      c.day === day ? t(c.n, 15, "bold", { color: WHITE, background: accent, width: disc, height: disc, clip: "circle" })
         : t(c.inMonth ? c.n : " ", 15, "regular"))))));
 };
 
@@ -70,7 +72,7 @@ const yearDots = (ctx, day, height, columns) => {
   const { year } = partsOf(day), n = dayOfYear(day), total = dayOfYear(dayAt(year, 12, 31));
   return VStack({ align: "leading", spacing: 8, height, maxWidth: "infinity" },
     HStack({ height: 20, maxWidth: "infinity" }, t(year, 15, "semibold", { maxWidth: "infinity", frameAlign: "leading" }), second("Day " + n + " of " + total)),
-    Dots({ data: Array.from({ length: total }, (_, i) => (i < n ? 1 : 0)), columns, gap: 0.35, color: accent, today: n - 1, label: "Days of the year so far", maxWidth: "infinity", height: height - 28 }));
+    Dots({ data: Array.from({ length: total }, (_, i) => (i < n ? 1 : 0)), columns, gap: 0.35, color: GOLD, today: n - 1, label: "Days of the year so far", maxWidth: "infinity", height: height - 28 }));
 };
 
 widget = {
